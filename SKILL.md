@@ -27,7 +27,7 @@ Ask in one message, plain language:
 2. For each hospital's website domain, run:
    `python3 scripts/find_price_files.py <domain> [--match <city or hospital name>]`
    This reads the hospital's `cms-hpt.txt` index (required by law) and lists each location's price file URL.
-3. If there is no `cms-hpt.txt`, look for a "price transparency" or "standard charges" page on the site. Record the missing index as a finding.
+3. If the script says it **couldn't connect**, that is a network or certificate problem on this machine, not the hospital's fault: fix it (`pip install certifi`) and retry before reporting anything. Only when the site itself says there is no `cms-hpt.txt`, look for a "price transparency" or "standard charges" page on the site. Record the missing index as a finding.
 4. Pick the file for the specific hospital location, not the whole health system, when the index lists several.
 
 ## 4. Download the files
@@ -42,7 +42,7 @@ For each file:
 ```
 python3 scripts/price_check.py --file <file> --hospital "<name>" --codes <codes> --payer "<insurer>" --out results
 ```
-- `--payer` is matched case-insensitively against payer and plan names. Use a short distinctive word ("blue cross", "aetna", "united", "cigna"). Leave it off if the user has no insurance.
+- `--payer` is matched case-insensitively against payer and plan names. "blue cross" also matches BCBS and Blue Shield, "united" also matches UHC and UMR, and `|` separates other alternatives ("aetna|cvs"). When reporting, filter to the user's plan type (PPO, HMO, ACA), because one insurer can have very different rates per plan. Leave `--payer` off if the user has no insurance.
 - The script streams the file row by row and writes `results/<hospital>.csv` and `results/<hospital>.json`.
 - Large JSON files need `pip install ijson` first.
 

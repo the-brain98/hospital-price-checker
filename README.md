@@ -20,15 +20,17 @@ Claude then:
 
 ## Example result (Dallas, brain MRI, Dec 2026)
 
-Same scan, same hospital (Parkland Health), same billing code:
+Brain MRI without contrast (CPT 70551), Blue Cross PPO, ZIP 75201. Prices are the published Blue Cross PPO negotiated rate in each hospital's own price file.
 
-| | Price |
-|---|---|
-| Sticker price | $6,722.00 |
-| Blue Cross | $4,839.84 |
-| UnitedHealthcare | $4,483.57 |
-| Parkland employees' plan | $3,159.34 |
-| **Cash price** | **$2,688.80** |
+| Hospital | Blue Cross PPO rate | Sticker price |
+|---|---|---|
+| Texas Health Dallas | **$873.90** (outpatient) | $4,173.75 |
+| Methodist Dallas | $1,593.99 | $4,648.00 |
+| Parkland Health | $2,451.60 | $3,405.00 |
+
+Gap between the lowest and highest PPO rate: **$1,577.70** for the same MRI code. The hospital with the lowest sticker price (Parkland) had the highest PPO rate.
+
+How the rows were matched: payer names containing "Blue Cross" or "BCBS" with "PPO" in the plan name. Parkland lists CPT 70551 on more than one line item; this table uses its lowest. Other Blue Cross plans (HMO, ACA marketplace) have different rates, some lower. These are published negotiated rates, not what a patient pays after deductible, copay and coinsurance, and the radiologist may bill separately.
 
 ## Install
 
@@ -41,7 +43,7 @@ Needs Python 3. For hospitals that post JSON instead of CSV, also `pip install i
 ## Run the scripts yourself
 
 ```bash
-# find a hospital's price file
+# find a hospital's price file (certificate error on a Mac? pip install certifi)
 python3 scripts/find_price_files.py parklandhealth.org
 
 # read it for a brain MRI, matching your insurer
