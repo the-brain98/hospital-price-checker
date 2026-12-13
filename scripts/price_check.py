@@ -175,7 +175,8 @@ def main():
     ap.add_argument("--file", required=True)
     ap.add_argument("--hospital", required=True, help="label for this hospital")
     ap.add_argument("--codes", required=True, help="comma-separated CPT/HCPCS/DRG codes")
-    ap.add_argument("--payer", default="", help="optional: your insurer, matched case-insensitively against payer and plan names")
+    ap.add_argument("--payer", default="", help="optional: your insurer, matched case-insensitively against payer and plan names. "
+                    "'blue cross' also matches BCBS/Blue Shield, 'united' also matches UHC/UMR. Use | for alternatives, e.g. 'aetna|cvs'")
     ap.add_argument("--out", default="results")
     a = ap.parse_args()
 
@@ -213,10 +214,13 @@ def main():
     for c in sorted(codes - found):
         flags.append(f"Code {c} not found in file")
 
+    ALIASES = {"blue cross": ["blue cross", "bluecross", "blue shield", "bcbs"], "bcbs": ["blue cross", "bluecross", "blue shield", "bcbs"],
+               "united": ["united", "uhc", "umr"], "uhc": ["united", "uhc", "umr"]}
     pay = a.payer.lower().strip()
+    pay_terms = ALIASES.get(pay, [t.strip() for t in pay.split("|") if t.strip()])
     out_rows = []
     for it in items:
-        mine = [p for p in it["payers"] if pay and (pay in p["payer"].lower() or pay in p["plan"].lower())]
+        mine = [p for p in it["payers"] if pay and any(t in p["payer"].lower() or t in p["plan"].lower() for t in pay_terms)]
         nodollar = [p for p in it["payers"] if p["dollar"] is None]
         if it["cash"] is None:
             flags.append(f"{it['code']} '{it['description']}': no cash price listed")
